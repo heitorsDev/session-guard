@@ -2,7 +2,10 @@
 
 ## Status
 
-Accepted
+Accepted. **Amended by [0006](./0006-branching-and-release-strategy.md)**: the
+"no release automation" clause below is superseded — version creation on
+merge to `main` is now in scope. OS scope and CI-content decisions in this
+ADR are unaffected and still stand.
 
 ## Context
 
