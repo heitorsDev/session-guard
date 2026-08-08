@@ -33,6 +33,8 @@ export async function getUsage(credentialsPath) {
     },
   });
 
+  if (!response.ok) return null;
+
   const body = await response.json();
 
   return {

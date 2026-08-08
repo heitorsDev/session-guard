@@ -47,3 +47,14 @@ test("expired token -> null, and no network call is made", async (t) => {
   assert.equal(result, null);
   assert.equal(fetchMock.mock.callCount(), 0);
 });
+
+test("non-2xx response from usage endpoint -> null", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => ({
+    ok: false,
+    status: 429,
+    json: async () => ({}),
+  }));
+
+  const result = await getUsage(validCredentialsPath);
+  assert.equal(result, null);
+});
