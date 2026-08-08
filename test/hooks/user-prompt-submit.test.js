@@ -34,3 +34,13 @@ test("known-good usage response -> stdout carries both percentages in additional
     },
   });
 });
+
+test("expired token -> stdout carries no additionalContext, no error", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("must not be called");
+  });
+
+  const result = await handleUserPromptSubmit(STDIN_FIXTURE, expiredCredentialsPath);
+
+  assert.deepEqual(result, {});
+});
