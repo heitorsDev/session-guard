@@ -34,3 +34,16 @@ test("malformed credentials JSON -> null", async () => {
   const result = await getUsage(join(__dirname, "fixtures", "credentials-malformed.json"));
   assert.equal(result, null);
 });
+
+test("expired token -> null, and no network call is made", async (t) => {
+  const fetchMock = t.mock.fn(async () => {
+    throw new Error("must not be called");
+  });
+  t.mock.method(globalThis, "fetch", fetchMock);
+
+  const expiredCredentialsPath = join(__dirname, "fixtures", "credentials-expired.json");
+  const result = await getUsage(expiredCredentialsPath);
+
+  assert.equal(result, null);
+  assert.equal(fetchMock.mock.callCount(), 0);
+});

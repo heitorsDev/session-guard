@@ -20,6 +20,9 @@ export async function getUsage(credentialsPath) {
     return null;
   }
   const oauth = parsed.claudeAiOauth;
+  if (typeof oauth?.expiresAt !== "number" || oauth.expiresAt <= Date.now()) {
+    return null;
+  }
 
   const response = await fetch("https://api.anthropic.com/api/oauth/usage", {
     headers: {
