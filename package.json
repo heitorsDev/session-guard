@@ -1,0 +1,13 @@
+{
+  "name": "session-guard",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Injects account-level Claude plan-usage awareness into agent context.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/**/*.test.js"
+  }
+}
