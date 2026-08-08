@@ -29,3 +29,8 @@ test("missing credentials file -> null", async () => {
   const result = await getUsage(join(__dirname, "fixtures", "credentials-does-not-exist.json"));
   assert.equal(result, null);
 });
+
+test("malformed credentials JSON -> null", async () => {
+  const result = await getUsage(join(__dirname, "fixtures", "credentials-malformed.json"));
+  assert.equal(result, null);
+});

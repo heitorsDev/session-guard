@@ -13,7 +13,12 @@ export async function getUsage(credentialsPath) {
   } catch {
     return null;
   }
-  const parsed = JSON.parse(raw);
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
   const oauth = parsed.claudeAiOauth;
 
   const response = await fetch("https://api.anthropic.com/api/oauth/usage", {
