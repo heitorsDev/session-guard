@@ -1,12 +1,19 @@
 import fs from "node:fs";
 import { homedir } from "node:os";
 import { win32 as pathWin32, posix as pathPosix } from "node:path";
+import {
+  CREDENTIALS_DIR,
+  CREDENTIALS_FILENAME,
+  USAGE_ENDPOINT_URL,
+  ANTHROPIC_BETA_HEADER,
+  CLAUDE_CODE_USER_AGENT,
+} from "./constants.js";
 
 export function resolveCredentialsPath() {
   if (process.platform === "win32") {
-    return pathWin32.join(process.env.USERPROFILE, ".claude", ".credentials.json");
+    return pathWin32.join(process.env.USERPROFILE, CREDENTIALS_DIR, CREDENTIALS_FILENAME);
   }
-  return pathPosix.join(homedir(), ".claude", ".credentials.json");
+  return pathPosix.join(homedir(), CREDENTIALS_DIR, CREDENTIALS_FILENAME);
 }
 
 function parseWindow(window) {
@@ -33,11 +40,11 @@ export async function getUsage(credentialsPath = resolveCredentialsPath()) {
     return null;
   }
 
-  const response = await fetch("https://api.anthropic.com/api/oauth/usage", {
+  const response = await fetch(USAGE_ENDPOINT_URL, {
     headers: {
       Authorization: `Bearer ${oauth.accessToken}`,
-      "anthropic-beta": "oauth-2025-04-20",
-      "User-Agent": "claude-code/2.1.183",
+      "anthropic-beta": ANTHROPIC_BETA_HEADER,
+      "User-Agent": CLAUDE_CODE_USER_AGENT,
       "Content-Type": "application/json",
     },
   });
