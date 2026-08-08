@@ -61,6 +61,22 @@ test("5th call for the same agent_id crosses the threshold -> exactly one fetch 
   assert.equal(state["agent-1"], 0);
 });
 
+test("5th call with an expired token -> threshold still crossed, but no additionalContext and no error", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("must not be called");
+  });
+  const statePath = freshStatePath();
+  fs.writeFileSync(statePath, JSON.stringify({ "agent-1": 4 }));
+  const expiredCredentialsPath = join(__dirname, "..", "fixtures", "credentials-expired.json");
+  const stdin = { hook_event_name: "PreToolUse", agent_id: "agent-1" };
+
+  const result = await handlePreToolUse(stdin, { credentialsPath: expiredCredentialsPath, statePath });
+
+  assert.deepEqual(result, {});
+  const state = JSON.parse(fs.readFileSync(statePath, "utf8"));
+  assert.equal(state["agent-1"], 0);
+});
+
 test("two interleaved agent_ids, each under threshold, combined crossing N -> neither refreshes", async (t) => {
   const fetchMock = mockGoodUsageResponse(t);
   const statePath = freshStatePath();

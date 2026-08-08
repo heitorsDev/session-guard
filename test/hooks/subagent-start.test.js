@@ -37,6 +37,19 @@ test("plain-subagent SubagentStart stdin -> additionalContext with both percenta
   assert.deepEqual(result, EXPECTED_OUTPUT);
 });
 
+test("expired token -> no additionalContext, no error", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("must not be called");
+  });
+
+  const result = await handleSubagentStart(
+    { hook_event_name: "SubagentStart", agent_id: "agent-1" },
+    expiredCredentialsPath,
+  );
+
+  assert.deepEqual(result, {});
+});
+
 test("workflow-subagent SubagentStart stdin -> additionalContext with both percentages", async (t) => {
   mockGoodUsageResponse(t);
 
