@@ -1,0 +1,26 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { getUsage } from "../src/usage.js";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const validCredentialsPath = join(__dirname, "fixtures", "credentials-valid.json");
+
+test("valid unexpired credentials + 200 response -> exact expected {session, weekly}", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      five_hour: { utilization: 42.7, resets_at: "2026-05-23T17:30:00Z" },
+      seven_day: { utilization: 27.0, resets_at: "2026-05-30T12:00:00Z" },
+    }),
+  }));
+
+  const result = await getUsage(validCredentialsPath);
+
+  assert.deepEqual(result, {
+    session: { pct: 43, resetsAt: "2026-05-23T17:30:00Z" },
+    weekly: { pct: 27, resetsAt: "2026-05-30T12:00:00Z" },
+  });
+});
