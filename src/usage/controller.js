@@ -1,23 +1,20 @@
 import {
-  resolveCredentialsPath,
-  readCredentials,
-  isExpired,
-  fetchUsage,
-  parseWindow,
-} from "./service.js";
-import { USAGE_FIELD_SESSION, USAGE_FIELD_WEEKLY } from "../vendors/anthropic.js";
+  USAGE_ENDPOINT_URL,
+  ANTHROPIC_BETA_HEADER_NAME,
+  ANTHROPIC_BETA_HEADER_VALUE,
+  CLAUDE_CODE_USER_AGENT,
+} from "../vendors/anthropic.js";
 
-export { resolveCredentialsPath };
+export async function fetchUsage(accessToken) {
+  const response = await fetch(USAGE_ENDPOINT_URL, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      [ANTHROPIC_BETA_HEADER_NAME]: ANTHROPIC_BETA_HEADER_VALUE,
+      "User-Agent": CLAUDE_CODE_USER_AGENT,
+      "Content-Type": "application/json",
+    },
+  });
 
-export async function getUsage(credentialsPath = resolveCredentialsPath()) {
-  const oauth = readCredentials(credentialsPath);
-  if (!oauth || isExpired(oauth)) return null;
-
-  const body = await fetchUsage(oauth.accessToken);
-  if (!body) return null;
-
-  return {
-    session: parseWindow(body[USAGE_FIELD_SESSION]),
-    weekly: parseWindow(body[USAGE_FIELD_WEEKLY]),
-  };
+  if (!response.ok) return null;
+  return response.json();
 }

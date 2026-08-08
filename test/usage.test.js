@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import fs from "node:fs";
-import { getUsage } from "../src/usage/controller.js";
+import { getUsage } from "../src/usage/service.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const validCredentialsPath = join(__dirname, "fixtures", "credentials-valid.json");
