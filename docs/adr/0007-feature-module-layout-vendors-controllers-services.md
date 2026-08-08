@@ -52,6 +52,19 @@ worth recording now rather than re-deriving per feature.
   string belonging to a vendor's format is a "foul" against this standard
   wherever it appears, not just in the file it was first noticed in — the
   fix is always to add/reuse a named export in the vendor file.
+- **`controller.js` names the adapter a feature's `service.js` calls INTO —
+  never the externally-invoked entrypoint.** This came up in issue #3: a
+  Claude Code hook script (`UserPromptSubmit`, `SubagentStart`,
+  `PreToolUse`, ...) is invoked *by Claude Code*, and it calls *into* the
+  feature's `service.js` — the reverse dependency direction from
+  `usage/controller.js` (which is called by `usage/service.js`). That
+  entrypoint is named **`hook.js`**, not `controller.js`, precisely because
+  reusing the name for the opposite role is confusing regardless of both
+  being "IO". A feature only gets a `controller.js` when its `service.js`
+  needs to call out to an external IO adapter it owns; a feature whose
+  whole job *is* being an external entrypoint (a hook script) gets a
+  `hook.js` instead, still calling into its own `service.js` for the
+  actual logic/seam.
 
 ## Consequences
 
@@ -65,6 +78,8 @@ worth recording now rather than re-deriving per feature.
 - This layout is now the expected shape for future features
   (hook wiring in #3/#4, the installer in #5) — a coding agent picking up
   any of those tickets should follow it rather than re-deciding structure
-  per ticket.
+  per ticket. Hook features specifically: `hook.js` (entrypoint,
+  stdin/stdout) + `service.js` (the tested seam) — no `controller.js`
+  unless that hook's `service.js` itself needs an external IO adapter.
 - No enforcement mechanism (lint rule, codemod) added yet — this ADR is the
   standard; catching drift from it is still a manual review step for now.
