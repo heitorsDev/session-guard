@@ -1,14 +1,9 @@
 import { getUsage } from "../../usage/service.js";
-import { formatAdditionalContext } from "../format-usage.js";
+import { UsageHookResponse } from "../usage-hook-response.js";
+
+const response = new UsageHookResponse("SubagentStart");
 
 export async function handleSubagentStart(_stdinPayload, credentialsPath) {
   const usage = await getUsage(credentialsPath);
-  if (!usage) return {};
-
-  return {
-    hookSpecificOutput: {
-      hookEventName: "SubagentStart",
-      additionalContext: formatAdditionalContext(usage),
-    },
-  };
+  return response.build(usage);
 }
