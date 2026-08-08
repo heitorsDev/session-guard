@@ -1,4 +1,13 @@
-import { readFileSync } from "node:fs";
+import fs from "node:fs";
+import { homedir } from "node:os";
+import { win32 as pathWin32, posix as pathPosix } from "node:path";
+
+export function resolveCredentialsPath() {
+  if (process.platform === "win32") {
+    return pathWin32.join(process.env.USERPROFILE, ".claude", ".credentials.json");
+  }
+  return pathPosix.join(homedir(), ".claude", ".credentials.json");
+}
 
 function parseWindow(window) {
   if (!window || typeof window.utilization !== "number") return null;
@@ -6,10 +15,10 @@ function parseWindow(window) {
   return { pct, resetsAt: window.resets_at ?? null };
 }
 
-export async function getUsage(credentialsPath) {
+export async function getUsage(credentialsPath = resolveCredentialsPath()) {
   let raw;
   try {
-    raw = readFileSync(credentialsPath, "utf8");
+    raw = fs.readFileSync(credentialsPath, "utf8");
   } catch {
     return null;
   }

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import fs from "node:fs";
 import { getUsage } from "../src/usage.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -57,4 +58,36 @@ test("non-2xx response from usage endpoint -> null", async (t) => {
 
   const result = await getUsage(validCredentialsPath);
   assert.equal(result, null);
+});
+
+test("Windows credentials path (%USERPROFILE%) resolves and reads correctly", async (t) => {
+  const originalPlatform = process.platform;
+  const originalUserProfile = process.env.USERPROFILE;
+  Object.defineProperty(process, "platform", { value: "win32" });
+  process.env.USERPROFILE = "C:\\Users\\fixture";
+  t.after(() => {
+    Object.defineProperty(process, "platform", { value: originalPlatform });
+    process.env.USERPROFILE = originalUserProfile;
+  });
+
+  t.mock.method(fs, "readFileSync", (path) => {
+    assert.equal(path, "C:\\Users\\fixture\\.claude\\.credentials.json");
+    return JSON.stringify({
+      claudeAiOauth: { accessToken: "tok", expiresAt: Date.now() + 100000 },
+    });
+  });
+  t.mock.method(globalThis, "fetch", async () => ({
+    ok: true,
+    json: async () => ({
+      five_hour: { utilization: 10, resets_at: "r1" },
+      seven_day: { utilization: 20, resets_at: "r2" },
+    }),
+  }));
+
+  const result = await getUsage();
+
+  assert.deepEqual(result, {
+    session: { pct: 10, resetsAt: "r1" },
+    weekly: { pct: 20, resetsAt: "r2" },
+  });
 });
