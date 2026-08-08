@@ -16,33 +16,28 @@ export function resolveCredentialsPath() {
   return pathPosix.join(homedir(), CREDENTIALS_DIR, CREDENTIALS_FILENAME);
 }
 
-function parseWindow(window) {
-  if (!window || typeof window.utilization !== "number") return null;
-  const pct = Math.min(100, Math.max(0, Math.round(window.utilization)));
-  return { pct, resetsAt: window.resets_at ?? null };
-}
-
-export async function getUsage(credentialsPath = resolveCredentialsPath()) {
+export function readCredentials(credentialsPath) {
   let raw;
   try {
     raw = fs.readFileSync(credentialsPath, "utf8");
   } catch {
     return null;
   }
-  let parsed;
   try {
-    parsed = JSON.parse(raw);
+    return JSON.parse(raw).claudeAiOauth ?? null;
   } catch {
     return null;
   }
-  const oauth = parsed.claudeAiOauth;
-  if (typeof oauth?.expiresAt !== "number" || oauth.expiresAt <= Date.now()) {
-    return null;
-  }
+}
 
+export function isExpired(oauth) {
+  return typeof oauth?.expiresAt !== "number" || oauth.expiresAt <= Date.now();
+}
+
+export async function fetchUsage(accessToken) {
   const response = await fetch(USAGE_ENDPOINT_URL, {
     headers: {
-      Authorization: `Bearer ${oauth.accessToken}`,
+      Authorization: `Bearer ${accessToken}`,
       "anthropic-beta": ANTHROPIC_BETA_HEADER,
       "User-Agent": CLAUDE_CODE_USER_AGENT,
       "Content-Type": "application/json",
@@ -50,11 +45,11 @@ export async function getUsage(credentialsPath = resolveCredentialsPath()) {
   });
 
   if (!response.ok) return null;
+  return response.json();
+}
 
-  const body = await response.json();
-
-  return {
-    session: parseWindow(body.five_hour),
-    weekly: parseWindow(body.seven_day),
-  };
+export function parseWindow(window) {
+  if (!window || typeof window.utilization !== "number") return null;
+  const pct = Math.min(100, Math.max(0, Math.round(window.utilization)));
+  return { pct, resetsAt: window.resets_at ?? null };
 }
