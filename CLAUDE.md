@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-GitHub Issues (`gh` CLI), repo `heitorsDev/context-guard`. See `docs/agents/issue-tracker.md`.
+GitHub Issues (`gh` CLI), repo `heitorsDev/session-guard`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
