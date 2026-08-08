@@ -4,10 +4,12 @@ import { win32 as pathWin32, posix as pathPosix } from "node:path";
 import {
   CREDENTIALS_DIR,
   CREDENTIALS_FILENAME,
+  OAUTH_CREDENTIALS_KEY,
   USAGE_ENDPOINT_URL,
-  ANTHROPIC_BETA_HEADER,
+  ANTHROPIC_BETA_HEADER_NAME,
+  ANTHROPIC_BETA_HEADER_VALUE,
   CLAUDE_CODE_USER_AGENT,
-} from "./constants.js";
+} from "../vendors/anthropic.js";
 
 export function resolveCredentialsPath() {
   if (process.platform === "win32") {
@@ -24,7 +26,7 @@ export function readCredentials(credentialsPath) {
     return null;
   }
   try {
-    return JSON.parse(raw).claudeAiOauth ?? null;
+    return JSON.parse(raw)[OAUTH_CREDENTIALS_KEY] ?? null;
   } catch {
     return null;
   }
@@ -38,7 +40,7 @@ export async function fetchUsage(accessToken) {
   const response = await fetch(USAGE_ENDPOINT_URL, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
-      "anthropic-beta": ANTHROPIC_BETA_HEADER,
+      [ANTHROPIC_BETA_HEADER_NAME]: ANTHROPIC_BETA_HEADER_VALUE,
       "User-Agent": CLAUDE_CODE_USER_AGENT,
       "Content-Type": "application/json",
     },

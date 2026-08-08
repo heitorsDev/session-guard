@@ -5,6 +5,7 @@ import {
   fetchUsage,
   parseWindow,
 } from "./service.js";
+import { USAGE_FIELD_SESSION, USAGE_FIELD_WEEKLY } from "../vendors/anthropic.js";
 
 export { resolveCredentialsPath };
 
@@ -16,7 +17,7 @@ export async function getUsage(credentialsPath = resolveCredentialsPath()) {
   if (!body) return null;
 
   return {
-    session: parseWindow(body.five_hour),
-    weekly: parseWindow(body.seven_day),
+    session: parseWindow(body[USAGE_FIELD_SESSION]),
+    weekly: parseWindow(body[USAGE_FIELD_WEEKLY]),
   };
 }
