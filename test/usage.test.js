@@ -24,3 +24,8 @@ test("valid unexpired credentials + 200 response -> exact expected {session, wee
     weekly: { pct: 27, resetsAt: "2026-05-30T12:00:00Z" },
   });
 });
+
+test("missing credentials file -> null", async () => {
+  const result = await getUsage(join(__dirname, "fixtures", "credentials-does-not-exist.json"));
+  assert.equal(result, null);
+});

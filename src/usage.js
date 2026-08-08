@@ -7,7 +7,12 @@ function parseWindow(window) {
 }
 
 export async function getUsage(credentialsPath) {
-  const raw = readFileSync(credentialsPath, "utf8");
+  let raw;
+  try {
+    raw = readFileSync(credentialsPath, "utf8");
+  } catch {
+    return null;
+  }
   const parsed = JSON.parse(raw);
   const oauth = parsed.claudeAiOauth;
 
