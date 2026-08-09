@@ -1,4 +1,4 @@
-# Session Guard
+# 🛡️ Session Guard
 
 ![Session Guard screenshot](screenshot.png)
 
