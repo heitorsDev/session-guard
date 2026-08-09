@@ -4,7 +4,11 @@
 
 Accepted. Amends [0005](./0005-os-scope-ci-and-publishing-posture.md)'s
 "no release automation for v1" clause — everything else in 0005 (OS scope,
-CI test content) is unaffected.
+CI test content) is unaffected. **Amended by
+[0008](./0008-semver-bump-by-branch-prefix.md)**: the version is no longer
+read from the `release/x.y.z` branch name — it's computed from the latest
+git tag + the merging branch's prefix. The branching shape and CI-as-gate
+description below are otherwise unaffected.
 
 ## Context
 
