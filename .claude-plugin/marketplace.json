@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "session-guard",
+  "description": "Injects account-level Claude plan-usage awareness into agent context.",
+  "owner": {
+    "name": "heitorsDev",
+    "url": "https://github.com/heitorsDev"
+  },
+  "plugins": [
+    {
+      "name": "session-guard",
+      "description": "Injects account-level Claude plan-usage awareness into agent context.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
