@@ -1,0 +1,40 @@
+{
+  "name": "session-guard",
+  "description": "Injects account-level Claude plan-usage awareness into agent context.",
+  "author": {
+    "name": "heitorsDev",
+    "url": "https://github.com/heitorsDev"
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/src/hooks/user-prompt-submit/hook.js\""
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/src/hooks/subagent-start/hook.js\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/src/hooks/pre-tool-use/hook.js\""
+          }
+        ]
+      }
+    ]
+  }
+}
