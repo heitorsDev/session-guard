@@ -1,3 +1,5 @@
+import { pathToFileURL } from "node:url";
+
 import { handleSubagentStart } from "./service.js";
 
 async function readStdin() {
@@ -13,6 +15,6 @@ async function main() {
   process.stdout.write(JSON.stringify(result));
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main();
 }
